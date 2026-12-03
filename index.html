@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Plan Año Bíblico 2027</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1020;--card:#151c33;--card2:#1c2540;--line:#2a355c;--ink:#eef2ff;--muted:#94a3b8;--kb:#60a5fa;--kb-dark:#1e3a8a;--kb-solid:#2563eb;--cp:#f472b6;--cp-dark:#831843;--cp-solid:#db2777}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:radial-gradient(900px 500px at 50% -150px,#1d2a55 0%,var(--bg) 65%);color:var(--ink);overflow:hidden}
+.wrap{height:100%;height:100dvh;display:flex;flex-direction:column;max-width:520px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 8px) 12px calc(env(safe-area-inset-bottom,0px) + 8px);gap:8px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+h1{font-size:18px;margin:0;font-weight:800}
+#st{font-size:11px;color:var(--muted);text-align:right;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#cfg{border:none;background:var(--card2);color:var(--ink);width:32px;height:32px;border-radius:10px;font-size:16px;cursor:pointer;flex-shrink:0}
+.ico{width:22px;height:22px;display:inline-block;flex-shrink:0;overflow:hidden}
+.ico svg{width:100%;height:100%;display:block}
+.people{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.person{border-radius:14px;padding:10px 10px;background:var(--c-dark);border:1px solid var(--c)}
+.person .row{display:flex;align-items:center;gap:6px}
+.person .nm{font-weight:700;font-size:13px;color:var(--c);flex:1}
+.person .pct{font-size:22px;font-weight:800;line-height:1;color:#fff}
+.bar{height:7px;background:rgba(255,255,255,.12);border-radius:8px;margin-top:4px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--c);width:0;border-radius:8px;transition:width .4s}
+.num{font-size:10px;color:var(--muted);margin-top:1px}
+.hoy{background:linear-gradient(160deg,#1f2a50,#151c33);border:1px solid #2f3d6b;border-radius:18px;padding:12px}
+.fecha{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;font-weight:700}
+.lect{font-size:clamp(20px,4.6vh,28px);font-weight:900;margin:4px 0 10px;line-height:1.15;height:1.2em;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.btns{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;width:100%}
+.mk{width:100%;min-width:0;overflow:hidden;border:2px solid var(--c);background:var(--c-dark);color:#fff;border-radius:14px;padding:8px 6px;cursor:pointer;font-family:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;height:96px}
+.mk:active{transform:scale(.97)}
+.mk .ico{width:38px;height:38px}
+.mk .txt{display:flex;flex-direction:column;align-items:center;min-width:0;max-width:100%}
+.mk .lbl{font-weight:800;font-size:14px}
+.mk .est{font-size:11px;line-height:1.2;color:var(--muted);text-align:center}
+.mk.on{background:var(--c-solid);border-color:var(--c-solid)}
+.mk.on .est{color:#fff}
+.pickwrap{position:relative}
+.mpick{width:100%;height:38px;display:flex;justify-content:space-between;align-items:center;background:var(--card2);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:0 12px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit}
+.mlist{position:absolute;top:44px;left:0;right:0;z-index:5;display:none;grid-template-columns:repeat(4,1fr);gap:6px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px;box-shadow:0 12px 30px rgba(0,0,0,.5)}
+.mlist.open{display:grid}
+.mlist button{background:var(--card2);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px 2px;font-size:12px;cursor:pointer;font-family:inherit}
+.mlist button.cur{background:#4338ca;border-color:#6366f1;color:#fff;font-weight:700}
+.card{flex:1;min-height:0;display:flex;flex-direction:column;background:var(--card);border-radius:16px;padding:10px;border:1px solid #232d4f}
+.nav{display:flex;align-items:center;justify-content:space-between;margin:6px 0}
+.nav button{border:none;background:var(--card2);color:var(--ink);width:32px;height:32px;border-radius:10px;font-size:18px;cursor:pointer}
+.nav strong{font-size:14px}
+.dow{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:4px}
+.dow div{text-align:center;font-size:10px;color:var(--muted);font-weight:700}
+.grid{flex:1;min-height:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));grid-template-rows:repeat(6,minmax(0,1fr));gap:4px}
+.day{border-radius:10px;border:1px solid #232d4f;background:#1a2242;color:var(--ink);cursor:pointer;padding:3px 4px;font-family:inherit;display:flex;flex-direction:column;justify-content:space-between;min-width:0;min-height:0;overflow:hidden}
+.day .dn{font-size:11px;font-weight:700;text-align:left;line-height:1}
+.day .icons{display:flex;justify-content:center;align-items:center;gap:2px;flex:1;min-height:0}
+.day .icons .ico{width:min(20px,80%);height:min(20px,100%);aspect-ratio:1}
+.day.k{background:var(--kb-dark);border-color:var(--kb)}
+.day.c{background:var(--cp-dark);border-color:var(--cp)}
+.day.kc{background:linear-gradient(135deg,var(--kb-dark) 50%,var(--cp-dark) 50%);border-color:#c4b5fd}
+.day.sel{outline:2px solid #fde047;outline-offset:1px}
+.day.today .dn{color:#fde047}
+.day.empty{visibility:hidden}
+.leyenda{display:flex;gap:14px;justify-content:center;font-size:12px;color:var(--muted);margin-top:6px;align-items:center}
+.leyenda span{display:flex;align-items:center;gap:4px}
+.leyenda .ico{width:18px;height:18px}
+#cfgp{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:20;align-items:center;justify-content:center;padding:20px}
+#cfgp .box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;width:100%;max-width:340px}
+#cfgp button{width:100%;border:none;padding:12px;border-radius:12px;font-size:14px;cursor:pointer;margin-top:8px;font-family:inherit}
+#expt{display:none;width:100%;height:120px;margin-top:8px;background:#0b1020;color:var(--ink);border:1px solid var(--line);border-radius:8px;font-size:11px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <h1>📖 Plan Año Bíblico 2027</h1>
+    <div style="display:flex;align-items:center;gap:8px;min-width:0;flex:1;justify-content:flex-end"><div id="st">Conectando…</div><button id="cfg" aria-label="Configuración">⚙</button></div>
+  </div>
+
+  <div class="people">
+    <div class="person" style="--c:#60a5fa;--c-dark:#14213f">
+      <div class="row"><span class="ico" id="ik1"></span><span class="nm">Kevin</span></div>
+      <div class="pct" id="pk">0%</div>
+      <div class="bar"><i id="bk"></i></div>
+      <div class="num" id="nk">0 de 365</div>
+    </div>
+    <div class="person" style="--c:#f472b6;--c-dark:#3a1632">
+      <div class="row"><span class="ico" id="ic1"></span><span class="nm">Cande</span></div>
+      <div class="pct" id="pc">0%</div>
+      <div class="bar"><i id="bc"></i></div>
+      <div class="num" id="nc">0 de 365</div>
+    </div>
+  </div>
+
+  <div class="hoy">
+    <div class="fecha" id="fecha"></div>
+    <div class="lect" id="lect"></div>
+    <div class="btns">
+      <button class="mk" id="bk-btn" style="--c:#60a5fa;--c-dark:#14213f;--c-solid:#2563eb">
+        <span class="ico" id="ik2"></span>
+        <span class="txt"><span class="lbl">Kevin</span><span class="est" id="ek"></span></span>
+      </button>
+      <button class="mk" id="bc-btn" style="--c:#f472b6;--c-dark:#3a1632;--c-solid:#db2777">
+        <span class="ico" id="ic2"></span>
+        <span class="txt"><span class="lbl">Cande</span><span class="est" id="ec"></span></span>
+      </button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="pickwrap">
+      <button class="mpick" id="mpick"><span id="mtxt"></span><span>▾</span></button>
+      <div class="mlist" id="mlist"></div>
+    </div>
+    <div class="nav">
+      <button id="prev" aria-label="Mes anterior">‹</button>
+      <strong id="mt"></strong>
+      <button id="next" aria-label="Mes siguiente">›</button>
+    </div>
+    <div class="dow"><div>L</div><div>M</div><div>X</div><div>J</div><div>V</div><div>S</div><div>D</div></div>
+    <div class="grid" id="grid"></div>
+    <div class="leyenda">
+      <span><i class="ico" id="ik3"></i>Kevin</span>
+      <span><i class="ico" id="ic3"></i>Cande</span>
+    </div>
+  </div>
+</div>
+
+<div id="cfgp"><div class="box">
+  <div style="font-weight:800;margin-bottom:6px;font-size:16px">Configuración</div>
+  <div style="font-size:12px;color:var(--muted);margin-top:12px">Inicio del plan</div>
+  <div id="inicioTxt" style="font-size:14px;font-weight:700;margin-top:2px"></div>
+  <button id="hoyBtn" style="background:#db2777;color:#fff;font-weight:700">Comenzar el plan hoy</button>
+  <input type="date" id="fechaIni" style="width:100%;margin-top:8px;padding:10px;border-radius:10px;border:1px solid var(--line);background:#0b1020;color:var(--ink);font-size:14px">
+  <button id="iniBtn" style="background:var(--card2);color:var(--ink)">Usar esta fecha</button>
+  <button id="exp" style="background:#2563eb;color:#fff;font-weight:700">Exportar datos</button>
+  <textarea id="expt"></textarea>
+  <button id="cfgx" style="background:var(--card2);color:var(--ink)">Cerrar</button>
+</div></div>
+
+
+<script>
+const SVG_DELFIN='<svg viewBox="0 0 64 64"><path d="M30 12 Q34 2 42 6 Q38 12 36 16Z" fill="#3b82f6"/><circle cx="32" cy="34" r="23" fill="#60a5fa"/><ellipse cx="32" cy="44" rx="14" ry="10" fill="#dbeafe"/><circle cx="23" cy="30" r="3.4" fill="#0b1020"/><circle cx="41" cy="30" r="3.4" fill="#0b1020"/><circle cx="24" cy="29" r="1.1" fill="#fff"/><circle cx="42" cy="29" r="1.1" fill="#fff"/><circle cx="17" cy="38" r="3.5" fill="#f9a8d4" opacity=".7"/><circle cx="47" cy="38" r="3.5" fill="#f9a8d4" opacity=".7"/><path d="M26 44 Q32 50 38 44" stroke="#0b1020" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>';
+const SVG_CAPI='<svg viewBox="0 0 64 64"><ellipse cx="18" cy="15" rx="5.5" ry="4.5" fill="#8b5e3c"/><ellipse cx="46" cy="15" rx="5.5" ry="4.5" fill="#8b5e3c"/><ellipse cx="32" cy="34" rx="26" ry="21" fill="#b07a4f"/><ellipse cx="32" cy="45" rx="13" ry="8" fill="#d9a77a"/><circle cx="27" cy="43" r="1.7" fill="#5b3a22"/><circle cx="37" cy="43" r="1.7" fill="#5b3a22"/><circle cx="20" cy="30" r="3.4" fill="#1f1400"/><circle cx="44" cy="30" r="3.4" fill="#1f1400"/><circle cx="21" cy="29" r="1.1" fill="#fff"/><circle cx="45" cy="29" r="1.1" fill="#fff"/><ellipse cx="13" cy="40" rx="3.5" ry="2.5" fill="#f9a8d4" opacity=".7"/><ellipse cx="51" cy="40" rx="3.5" ry="2.5" fill="#f9a8d4" opacity=".7"/><path d="M27 50 Q32 54 37 50" stroke="#3b2412" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>';
+const K=SVG_DELFIN, C=SVG_CAPI;
+['ik1','ik2','ik3'].forEach(i=>document.getElementById(i).innerHTML=K);
+['ic1','ic2','ic3'].forEach(i=>document.getElementById(i).innerHTML=C);
+
+const MESES=["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"];
+const DIAS=[31,28,31,30,31,30,31,31,30,31,30,31];
+const OFF=[];DIAS.reduce((a,n,i)=>{OFF[i]=a;return a+n;},0);
+const PLAN=[
+["Gén 1-4","Gén 5-8","Gén 9-11","Gén 12-15","Gén 16-19","Gén 20-23","Gén 24-26","Gén 27-30","Gén 31-33","Gén 34-37","Gén 38-41","Gén 42-44","Gén 45-47","Gén 48-50","Sal 1-4","Sal 5-8","Éx 1-4","Éx 5-7","Éx 8-10","Éx 11-13","Éx 14-16","Éx 17-19","Éx 20-22","Sal 9-12","Éx 23-25","Éx 26-28","Éx 29-31","Éx 32-34","Éx 35-37","Éx 38-40","Lev 1-4"],
+["Lev 5-8","Sal 13-16","Lev 9-12 y Juan 1","Lev 13-15 y Juan 2","Lev 16-18 y Juan 3","Lev 19-21 y Juan 4","Lev 22-24 y Juan 5","Lev 25-27 y Juan 6","Núm 1-2 y Juan 7","Núm 3-4 y Juan 8","Sal 17-20","Núm 5-6 y Juan 9","Núm 7-8 y Juan 10","Núm 9-10 y Juan 11","Núm 11-12 y Juan 12","Núm 13-14 y Juan 13","Núm 15-16 y Juan 14","Núm 17-18 y Juan 15","Núm 19-20 y Juan 16","Sal 21-24","Núm 21-22 y Juan 17","Núm 23-24 y Juan 18","Núm 25-26 y Juan 19","Núm 27-28 y Juan 20","Núm 29-30 y Juan 21","Núm 31-32","Núm 33-34","Núm 35-36"],
+["Sal 25-28","Deut 1-2 y Mat 1","Deut 3-4 y Mat 2","Deut 5-6 y Mat 3","Deut 7-8","Deut 9-10 y Mat 4","Deut 11-12","Deut 13-14 y Mat 5","Deut 15-16","Sal 29-32","Deut 17-18 y Mat 6","Deut 19-20","Deut 21-22 y Mat 7","Deut 23-24","Deut 25-26 y Mat 8","Deut 27-28","Deut 29-30 y Mat 9","Deut 31-32","Deut 33-34 y Mat 10","Sal 33-36","Jos 1-2 y Mat 11","Jos 3-4","Jos 5-6 y Mat 12","Jos 7-8","Jos 9-10 y Mat 13","Jos 11-12","Jos 13-14 y Mat 14","Sal 37-40","Jos 15-16 y Mat 15","Jos 17-18","Jos 19-20 y Mat 16"],
+["Jos 21-22","Jos 23-24 y Mat 17","Jue 1-2","Jue 3-4 y Mat 18","Jue 5-6","Sal 41-44","Jue 7-8 y Mat 19","Jue 9-10","Jue 11-12 y Mat 20","Jue 13-14","Jue 15-16 y Mat 21","Jue 17-18","Jue 19-21","Rut 1-4","Sal 45-48","1 Sam 1-2 y Mat 22","1 Sam 3-4","1 Sam 5-6 y Mat 23","1 Sam 7-8","1 Sam 9-10 y Mat 24","1 Sam 11-12","1 Sam 13-14","1 Sam 15-16 y Mat 25","Sal 49-52","1 Sam 17-18 y Mat 26","1 Sam 19-20","1 Sam 21-22 y Mat 27","1 Sam 23-24","1 Sam 25-26","1 Sam 27-28 y Mat 28"],
+["1 Sam 29-31","Sal 53-56","2 Sam 1-2 y Mar 1","2 Sam 3-4","2 Sam 5-6 y Mar 2","2 Sam 7-8","2 Sam 9-10 y Mar 3","2 Sam 11-12","2 Sam 13-14 y Mar 4","2 Sam 15-16","2 Sam 17-18","Sal 57-60","2 Sam 19-20 y Mar 5","2 Sam 21-22","2 Sam 23-24 y Mar 6","1 Rey 1-2","1 Rey 3-4 y Mar 7","1 Rey 5-6","1 Rey 7-8 y Mar 8","1 Rey 9-10","Sal 61-64","1 Rey 11-12 y Mar 9","1 Rey 13-14","1 Rey 15-16 y Mar 10","1 Rey 17-18","1 Rey 19-20 y Mar 11","1 Rey 21-22 y Mar 12","2 Rey 1-2 y Mar 13","2 Rey 3-4 y Mar 14","Sal 65-68","2 Rey 5-6 y Mar 15"],
+["2 Rey 7-8 y Mar 16","2 Rey 9-10 y Luc 1","2 Rey 11-12 y Luc 2","2 Rey 13-14 y Luc 3","2 Rey 15-16 y Luc 4","2 Rey 17-18 y Luc 5","2 Rey 19-20 y Luc 6","Sal 69-72","2 Rey 21-22 y Luc 7","2 Rey 23-25 y Luc 8","1 Crón 1-2 y Luc 9","1 Crón 3-4 y Luc 10","1 Crón 5-6 y Luc 11","1 Crón 7-8 y Luc 12","1 Crón 9-10 y Luc 13","1 Crón 11-12 y Luc 14","Sal 73-76","1 Crón 13-14 y Luc 15","1 Crón 15-16 y Luc 16","1 Crón 17-18 y Luc 17","1 Crón 19-20 y Luc 18","1 Crón 21-22 y Juan 19","1 Crón 23-24 y Juan 20","1 Crón 25-26 y Juan 21","1 Crón 27-29 y Juan 22","Sal 77-80","2 Crón 1-2 y Luc 23","2 Crón 3-4 y Luc 24","2 Crón 5-6 y Hech 1","2 Crón 7-8 y Hech 2"],
+["2 Crón 9-10 y Hech 3","2 Crón 11-12 y Hech 4","2 Crón 13-14 y Hech 5","2 Crón 15-16 y Hech 6","Sal 81-84","2 Crón 17-18 y Hech 7","2 Crón 19-20 y Hech 8","2 Crón 21-22 y Hech 9","2 Crón 23-24 y Hech 10","2 Crón 25-26 y Hech 11","2 Crón 27-28 y Hech 12","2 Crón 29-30 y Hech 13","2 Crón 31-32 y Hech 14","Sal 85-88","2 Crón 33-34 y Hech 15","2 Crón 35-36 y Hech 16","Esd 1-2 y Hech 17","Esd 3-4 y Hech 18","Esd 5-6 y Hech 19","Esd 7-8 y Hech 20","Esd 9-10 y Hech 21","Sal 89-92","Neh 1-2 y Hech 22","Neh 3-4 y Hech 23","Neh 5-6 y Hech 24","Neh 7-9 y Hech 25","Neh 10-11 y Hech 26","Neh 12-13 y Hech 27","Est 1-2 y Hech 28","Est 3-4 y Rom 1","Est 5-7 y Rom 2"],
+["Est 8-10 y Rom 3","Sal 93-96","Job 1-3 y Rom 4","Job 4-6 y Rom 5","Job 7-9 y Rom 6","Job 10-12 y Rom 7","Job 13-15 y Rom 8","Job 16-18 y Rom 9","Job 19-21 y Rom 10","Sal 97-100","Job 22-24 y Rom 11","Job 25-27 y Rom 12","Job 28-30 y Rom 13","Job 31-33 y Rom 14","Job 34-36 y Rom 15","Job 37-39 y Rom 16","Job 40-42 y 1 Cor 1","Prov 1-2 y 1 Cor 2","Prov 3-4 y 1 Cor 3","Sal 101-104","Prov 5-7 y 1 Cor 4","Prov 8-9 y 1 Cor 5","Prov 10-11 y 1 Cor 6","Prov 12-13 y 1 Cor 7","Prov 14-15 y 1 Cor 8","Prov 16-17 y 1 Cor 9","Prov 18-19 y 1 Cor 10","Prov 20-21 y 1 Cor 11","Prov 22-23 y 1 Cor 12","Prov 24-25 y 1 Cor 13","Prov 26-27 y 1 Cor 14"],
+["Prov 28-29 y 1 Cor 15","Prov 30-31 y 1 Cor 16","Ecl 1-3 y 2 Cor 1","Ecl 4-6 y 2 Cor 2","Ecl 7-9 y 2 Cor 3","Ecl 10-12","Sal 105-107","Sal 108-110","Cant 1-2 y 2 Cor 4","Cant 3-4 y 2 Cor 5","Cant 5-6 y 2 Cor 6","Cant 7-8 y 2 Cor 7","Isa 1-3 y 2 Cor 8","Isa 4-6 y 2 Cor 9","Isa 7-9 y 2 Cor 10","Isa 10-12 y 2 Cor 11","Isa 13-15 y 2 Cor 12","Isa 16-18 y 2 Cor 13","Isa 19-21 y Gál 1","Sal 111-114","Isa 22-24 y Gál 2","Isa 25-27 y Gál 3","Isa 28-30 y Gál 4","Isa 31-33 y Gál 5","Isa 34-36 y Gál 6","Isa 37-39 y Efe 1","Isa 40-42 y Efe 2","Isa 43-45 y Efe 3","Isa 46-48 y Efe 4","Isa 49-51 y Efe 5"],
+["Isa 52-54 y Efe 6","Isa 55-57 y Fil 1","Sal 115-118","Isa 58-60 y Fil 2","Isa 61-63 y Fil 3","Isa 64-66 y Fil 4","Jer 1-3 y Col 1","Jer 4-6 y Col 2","Jer 7-9 y Col 3","Jer 10-12 y Col 4","Sal 119","Sal 120-122","Jer 13-15 y 1 Tes 1","Jer 16-18 y 1 Tes 2","Jer 19-21 y 1 Tes 3","Jer 22-24 y 1 Tes 4","Jer 25-27 y 1 Tes 5","Jer 28-30 y 2 Tes 1","Jer 31-33 y 2 Tes 2","Jer 34-36 y 2 Tes 3","Sal 123-126","Jer 37-39 y 1 Tim 1","Jer 40-42 y 1 Tim 2","Jer 43-45 y 1 Tim 3","Jer 46-48 y 1 Tim 4","Jer 49-50 y 1 Tim 5","Jer 51-52 y 1 Tim 6","Lam 1-2 y 2 Tim 1","Lam 3-5 y 2 Tim 2","Ezq 1-3 y 2 Tim 3","Ezq 4-6 y 2 Tim 4"],
+["Ezq 7-9 y Tito 1","Ezq 10-12 y Tito 2","Ezq 13-15 y Tito 3","Ezq 16-18 y Filem","Sal 127-130","Sal 131-134","Ezq 19-21 y Heb 1","Ezq 22-24 y Heb 2","Ezq 25-27 y Heb 3","Ezq 28-30 y Heb 4","Ezq 31-33 y Heb 5","Ezq 34-36 y Heb 6","Ezq 37-39 y Heb 7","Ezq 40-42 y Heb 8","Ezq 43-45 y Heb 9","Ezq 46-48 y Heb 10","Os 1-3 y Heb 11","Os 4-6 y Heb 12","Os 7-9 y Heb 13","Os 10-12 y Sant 1","Os 13-14 y Sant 2","Joel 1-3 y Sant 3","Amós 1-3 y Sant 4","Amós 4-6 y Sant 5","Sal 135-138","Amós 7-9 y 1 Ped 1","Abd y 1 Ped 2","Jon 1-4 y 1 Ped 3","Miq 1-2 y 1 Ped 4","Miq 3-5 y 1 Ped 5"],
+["Miq 6-7 y 2 Ped 1","Nah 1-3 y 2 Ped 2","Hab 1-3 y 2 Ped 3","Sal 139-142","Sof 1-3 y 1 Juan 1","Hag 1-2 y 1 Juan 2","Zac 1-3 y 1 Juan 3","Zac 4-6 y 1 Juan 4","Zac 7-9 y 1 Juan 5","Zac 10-12 y 2 Juan","Zac 13-14 y 3 Juan","Mal 1-4 y Jud","Sal 143-146","Dan 1-2","Dan 3-4","Dan 5-6","Dan 7-8","Dan 9-10","Dan 11-12","Sal 147-150","Apoc 1-2","Apoc 3-4","Apoc 5-6","Apoc 7-8","Apoc 9-10","Apoc 11-12","Apoc 13-14","Apoc 15-16","Apoc 17-18","Apoc 19-20","Apoc 21-22"]
+];
+
+const $=id=>document.getElementById(id);
+const PERSONAS=['kevin','cande'];
+let prog={kevin:[],cande:[]};
+let docs={}, pend={kevin:0,cande:0};
+let dbOK=false;
+const hoy=new Date();
+const hoyIdx=OFF[hoy.getMonth()]+hoy.getDate()-1;
+let mes=hoy.getMonth();
+let sel=hoyIdx;
+
+function setStatus(t){$('st').textContent=t;}
+function uniq(a){return Array.isArray(a)?[...new Set(a.filter(n=>Number.isInteger(n)&&n>=0&&n<365))]:[];}
+function fechaDe(idx){let m=0;while(m<11&&idx>=OFF[m+1])m++;return {m,d:idx-OFF[m]+1};}
+function fechaTxt(i){const {m,d}=fechaDe(i);return d+' de '+MESES[m]+' 2027';}
+let inicio=0;
+const FLAT=PLAN.flat();
+function lecturaDe(i){return FLAT[((i-inicio)%365+365)%365];}
+
+function render(){
+  PERSONAS.forEach(p=>{
+    const id=p==='kevin'?['pk','bk','nk']:['pc','bc','nc'];
+    const n=prog[p].length;
+    $(id[0]).textContent=Math.round(n/365*100)+'%';
+    $(id[1]).style.width=(n/365*100)+'%';
+    $(id[2]).textContent=n+' de 365';
+  });
+  const {m,d}=fechaDe(sel);
+  $('fecha').textContent=(sel===hoyIdx?'Hoy · ':'')+d+' de '+MESES[m]+' 2027';
+  $('lect').textContent=lecturaDe(sel);
+  const k=prog.kevin.includes(sel), c=prog.cande.includes(sel);
+  $('bk-btn').classList.toggle('on',k);
+  $('bc-btn').classList.toggle('on',c);
+  $('ek').textContent=k?'Kevin ya marcó este día':'Kevin aún no lo marca';
+  $('ec').textContent=c?'Cande ya marcó este día':'Cande aún no lo marca';
+  $('inicioTxt').textContent='Día 1 del plan: '+fechaTxt(inicio);
+  $('mtxt').textContent=MESES[mes]+' 2027';
+  $('mt').textContent=MESES[mes]+' 2027';
+  const ml=$('mlist'); ml.innerHTML='';
+  MESES.forEach((nm,i)=>{
+    const b=document.createElement('button');
+    b.textContent=nm.slice(0,3);
+    if(i===mes)b.className='cur';
+    b.onclick=()=>{mes=i;ml.classList.remove('open');render();};
+    ml.appendChild(b);
+  });
+  const g=$('grid'); g.innerHTML='';
+  const lead=(new Date(2027,mes,1).getDay()+6)%7;
+  for(let i=0;i<lead;i++){const e=document.createElement('div');e.className='day empty';g.appendChild(e);}
+  for(let dd=1;dd<=DIAS[mes];dd++){
+    const idx=OFF[mes]+dd-1;
+    const kk=prog.kevin.includes(idx), cc=prog.cande.includes(idx);
+    const b=document.createElement('button');
+    b.className='day'+(kk&&cc?' kc':kk?' k':cc?' c':'')+(idx===sel?' sel':'')+(idx===hoyIdx?' today':'');
+    let html='<span class="dn">'+dd+'</span>';
+    if(kk||cc)html+='<span class="icons">'+(kk?'<i class="ico">'+K+'</i>':'')+(cc?'<i class="ico">'+C+'</i>':'')+'</span>';
+    b.innerHTML=html;
+    b.onclick=()=>{sel=idx;render();};
+    g.appendChild(b);
+  }
+  while(g.children.length<42){const e=document.createElement('div');e.className='day empty';g.appendChild(e);}
+}
+
+async function alternar(p,i){
+  const arr=prog[p], pos=arr.indexOf(i);
+  if(pos>=0)arr.splice(pos,1); else arr.push(i);
+  render();
+  await guardar(p);
+}
+
+async function guardar(p){
+  pend[p]++;
+  setStatus('Guardando…');
+  const days=prog[p].slice();
+  try{localStorage.setItem('plan2027-'+p,JSON.stringify(days));}catch(e){}
+  try{
+    setStatus('Guardado en este dispositivo');
+  }catch(e){setStatus('No se pudo guardar. Revisa tu conexión.');}
+  finally{pend[p]--;}
+}
+
+let cfgDoc=null;
+async function fijarInicio(i){
+  inicio=i; sel=i; mes=fechaDe(i).m; render();
+  try{localStorage.setItem('plan2027-inicio',String(i));}catch(e){}
+  if(dbOK&&cfgDoc){
+    try{await cfgDoc.set({inicio:i});setStatus('En línea ✓');}
+    catch(e){setStatus('No se pudo guardar el inicio');}
+  }
+}
+function cargarLocal(){
+  try{const si=parseInt(localStorage.getItem('plan2027-inicio'));if(Number.isInteger(si))inicio=si;}catch(e){}
+  PERSONAS.forEach(p=>{try{const j=JSON.parse(localStorage.getItem('plan2027-'+p)||'null');if(j)prog[p]=uniq(j);}catch(e){}});
+}
+
+function conectar(){
+  cargarLocal();
+  render();
+  setStatus('Guardado en este dispositivo');
+}
+function conectarNube(){
+  try{
+    if(typeof firebase==='undefined'||firebaseConfig.apiKey==='PEGAR_AQUI')throw new Error('config');
+    firebase.initializeApp(firebaseConfig);
+    const db=firebase.firestore();
+    PERSONAS.forEach(p=>{
+      docs[p]=db.collection('plan').doc(p);
+      docs[p].onSnapshot(sn=>{
+        if(pend[p]>0)return;
+        const d=sn.exists?uniq(sn.data().days):null;
+        if(d){prog[p]=d;render();}
+      });
+    });
+    cfgDoc=db.collection('plan').doc('config');
+    cfgDoc.onSnapshot(sn=>{
+      const v=sn.exists?sn.data().inicio:null;
+      if(Number.isInteger(v)){inicio=v;render();}
+    });
+    dbOK=true;
+    setStatus('En línea ✓');
+  }catch(e){
+    setStatus('Configura Firebase para guardar en línea');
+  }
+}
+
+$('bk-btn').onclick=()=>alternar('kevin',sel);
+$('bc-btn').onclick=()=>alternar('cande',sel);
+$('prev').onclick=()=>{mes=(mes+11)%12;render();};
+$('next').onclick=()=>{mes=(mes+1)%12;render();};
+$('mpick').onclick=()=>{$('mlist').classList.toggle('open');};
+$('cfg').onclick=()=>{$('cfgp').style.display='flex';};
+$('cfgx').onclick=()=>{$('cfgp').style.display='none';};
+$('hoyBtn').onclick=()=>fijarInicio(hoyIdx);
+$('iniBtn').onclick=()=>{
+  const v=$('fechaIni').value; if(!v)return;
+  const [y,mo,da]=v.split('-').map(Number);
+  if(y!==2027){setStatus('Elige una fecha de 2027');return;}
+  fijarInicio(OFF[mo-1]+da-1);
+};
+$('cfgp').onclick=e=>{if(e.target.id==='cfgp')$('cfgp').style.display='none';};
+$('exp').onclick=()=>{
+  const data=JSON.stringify({plan:'Plan Año Bíblico 2027',exportado:new Date().toISOString(),
+    kevin:{leidos:prog.kevin.length,dias:prog.kevin.slice().sort((a,b)=>a-b).map(fechaTxt)},
+    cande:{leidos:prog.cande.length,dias:prog.cande.slice().sort((a,b)=>a-b).map(fechaTxt)}},null,2);
+  const blob=new Blob([data],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='plan-biblia-progreso.json';
+  document.body.appendChild(a);a.click();a.remove();
+  const t=$('expt');t.style.display='block';t.value=data;
+};
+
+conectar();
+</script>
+</body>
+</html>
