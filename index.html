@@ -231,59 +231,53 @@ async function alternar(p,i){
   await guardar(p);
 }
 
-async function guardar(p){
-  pend[p]++;
-  setStatus('Guardando…');
-  const days=prog[p].slice();
-  try{localStorage.setItem('plan2027-'+p,JSON.stringify(days));}catch(e){}
-  try{
-    setStatus('Guardado en este dispositivo');
-  }catch(e){setStatus('No se pudo guardar. Revisa tu conexión.');}
-  finally{pend[p]--;}
-}
+const SHEET_URL="https://script.google.com/macros/s/AKfycbxwdkIupe3o11Fgh7rtnjElvYSgtNa1XL3_bp37HdU5iQ7jJzUdi0zdJiMoTs256_NaCQ/exec";
+let syncOK=false, guardando=0, timer=null;
 
-let cfgDoc=null;
-async function fijarInicio(i){
-  inicio=i; sel=i; mes=fechaDe(i).m; render();
-  try{localStorage.setItem('plan2027-inicio',String(i));}catch(e){}
-  if(dbOK&&cfgDoc){
-    try{await cfgDoc.set({inicio:i});setStatus('En línea ✓');}
-    catch(e){setStatus('No se pudo guardar el inicio');}
-  }
-}
 function cargarLocal(){
   try{const si=parseInt(localStorage.getItem('plan2027-inicio'));if(Number.isInteger(si))inicio=si;}catch(e){}
   PERSONAS.forEach(p=>{try{const j=JSON.parse(localStorage.getItem('plan2027-'+p)||'null');if(j)prog[p]=uniq(j);}catch(e){}});
 }
 
+async function guardar(){
+  guardando++;
+  setStatus('Guardando…');
+  try{localStorage.setItem('plan2027-kevin',JSON.stringify(prog.kevin));localStorage.setItem('plan2027-cande',JSON.stringify(prog.cande));localStorage.setItem('plan2027-inicio',String(inicio));}catch(e){}
+  if(!syncOK){setStatus('Guardado en este dispositivo');guardando--;return;}
+  try{
+    await fetch(SHEET_URL,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({kevin:JSON.stringify(prog.kevin),cande:JSON.stringify(prog.cande),inicio:String(inicio)})});
+    setStatus('En línea ✓');
+  }catch(e){setStatus('No se pudo sincronizar');}
+  finally{guardando--;}
+}
+
+async function leerNube(){
+  if(!syncOK||guardando>0)return;
+  try{
+    const r=await fetch(SHEET_URL);
+    const j=await r.json();
+    if(guardando>0)return;
+    if(j.kevin)prog.kevin=uniq(JSON.parse(j.kevin));
+    if(j.cande)prog.cande=uniq(JSON.parse(j.cande));
+    if(j.inicio!==undefined&&j.inicio!==null&&j.inicio!==''){inicio=parseInt(j.inicio)||0;}
+    render();
+    setStatus('En línea ✓');
+  }catch(e){setStatus('Sin conexión, mostrando lo guardado');}
+}
+
+async function fijarInicio(i){
+  inicio=i; sel=i; mes=fechaDe(i).m; render();
+  await guardar();
+}
+
 function conectar(){
   cargarLocal();
   render();
-  setStatus('Guardado en este dispositivo');
-}
-function conectarNube(){
-  try{
-    if(typeof firebase==='undefined'||firebaseConfig.apiKey==='PEGAR_AQUI')throw new Error('config');
-    firebase.initializeApp(firebaseConfig);
-    const db=firebase.firestore();
-    PERSONAS.forEach(p=>{
-      docs[p]=db.collection('plan').doc(p);
-      docs[p].onSnapshot(sn=>{
-        if(pend[p]>0)return;
-        const d=sn.exists?uniq(sn.data().days):null;
-        if(d){prog[p]=d;render();}
-      });
-    });
-    cfgDoc=db.collection('plan').doc('config');
-    cfgDoc.onSnapshot(sn=>{
-      const v=sn.exists?sn.data().inicio:null;
-      if(Number.isInteger(v)){inicio=v;render();}
-    });
-    dbOK=true;
-    setStatus('En línea ✓');
-  }catch(e){
-    setStatus('Configura Firebase para guardar en línea');
-  }
+  syncOK=!SHEET_URL.includes('PEGAR');
+  if(!syncOK){setStatus('Guardado en este dispositivo');return;}
+  leerNube();
+  clearInterval(timer);
+  timer=setInterval(leerNube,20000);
 }
 
 $('bk-btn').onclick=()=>alternar('kevin',sel);
