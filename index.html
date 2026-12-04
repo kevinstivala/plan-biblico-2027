@@ -244,14 +244,24 @@ function cargarLocal(){
 async function guardar(){
   guardando++;
   setStatus('Guardando…');
-  try{localStorage.setItem('plan2027-kevin',JSON.stringify(prog.kevin));localStorage.setItem('plan2027-cande',JSON.stringify(prog.cande));localStorage.setItem('plan2027-inicio',String(inicio));}catch(e){}
-  if(!syncOK){setStatus('Guardado en este dispositivo');guardando--;return;}
   try{
-    const q=new URLSearchParams({kevin:JSON.stringify(prog.kevin),cande:JSON.stringify(prog.cande),inicio:String(inicio)});
-    await fetch(SHEET_URL+'?'+q.toString());
+    localStorage.setItem('plan2027-kevin',JSON.stringify(prog.kevin));
+    localStorage.setItem('plan2027-cande',JSON.stringify(prog.cande));
+    localStorage.setItem('plan2027-inicio',String(inicio));
+  }catch(e){}
+  if(!syncOK){ setStatus('Guardado en este dispositivo'); guardando--; return; }
+  try{
+    const q=new URLSearchParams({
+      kevin:JSON.stringify(prog.kevin),
+      cande:JSON.stringify(prog.cande),
+      inicio:String(inicio)
+    });
+    new Image().src=SHEET_URL+'?'+q.toString();
     setStatus('En línea ✓');
-  }catch(e){setStatus('No se pudo sincronizar');}
-  finally{guardando--;}
+  }catch(e){
+    setStatus('No se pudo sincronizar');
+  }
+  finally{ guardando--; }
 }
 
 async function leerNube(){
