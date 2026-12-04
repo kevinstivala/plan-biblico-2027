@@ -168,28 +168,29 @@ let prog={kevin:[],cande:[]};
 let docs={}, pend={kevin:0,cande:0};
 let dbOK=false;
 const hoy=new Date();
-const hoyIdx=OFF[hoy.getMonth()]+hoy.getDate()-1;
-let mes=hoy.getMonth();
+const hoyIdx=(hoy.getFullYear()===2026&&hoy.getMonth()===11)?hoy.getDate()-32:(hoy.getFullYear()===2027?OFF[hoy.getMonth()]+hoy.getDate()-1:0);
+let mes=(hoy.getFullYear()===2026&&hoy.getMonth()===11)?0:(hoy.getFullYear()===2027?1+hoy.getMonth():0);
 let sel=hoyIdx;
 
 function setStatus(t){$('st').textContent=t;}
-function uniq(a){return Array.isArray(a)?[...new Set(a.filter(n=>Number.isInteger(n)&&n>=0&&n<365))]:[];}
-function fechaDe(idx){let m=0;while(m<11&&idx>=OFF[m+1])m++;return {m,d:idx-OFF[m]+1};}
-function fechaTxt(i){const {m,d}=fechaDe(i);return d+' de '+MESES[m]+' 2027';}
+function uniq(a){return Array.isArray(a)?[...new Set(a.filter(n=>Number.isInteger(n)&&n>=-31&&n<365))]:[];}
+function fechaDe(idx){if(idx<0)return {y:2026,m:11,d:idx+32};let m=0;while(m<11&&idx>=OFF[m+1])m++;return {y:2027,m,d:idx-OFF[m]+1};}
+function fechaTxt(i){const f=fechaDe(i);return f.d+' de '+MESES[f.m]+' '+f.y;}
 let inicio=0;
 const FLAT=PLAN.flat();
 function lecturaDe(i){return FLAT[((i-inicio)%365+365)%365];}
 
+const CAL=[{y:2026,m:11,ini:-31,n:31}].concat(Array.from({length:12},(_,k)=>({y:2027,m:k,ini:OFF[k],n:DIAS[k]})));
 function render(){
   PERSONAS.forEach(p=>{
     const id=p==='kevin'?['pk','bk','nk']:['pc','bc','nc'];
     const n=prog[p].length;
     $(id[0]).textContent=Math.round(n/365*100)+'%';
-    $(id[1]).style.width=(n/365*100)+'%';
+    $(id[1]).style.width=Math.min(100,n/365*100)+'%';
     $(id[2]).textContent=n+' de 365';
   });
-  const {m,d}=fechaDe(sel);
-  $('fecha').textContent=(sel===hoyIdx?'Hoy · ':'')+d+' de '+MESES[m]+' 2027';
+  const f=fechaDe(sel);
+  $('fecha').textContent=(sel===hoyIdx?'Hoy · ':'')+f.d+' de '+MESES[f.m]+' '+f.y;
   $('lect').textContent=lecturaDe(sel);
   const k=prog.kevin.includes(sel), c=prog.cande.includes(sel);
   $('bk-btn').classList.toggle('on',k);
@@ -197,21 +198,22 @@ function render(){
   $('ek').textContent=k?'Kevin ya marcó este día':'Kevin aún no lo marca';
   $('ec').textContent=c?'Cande ya marcó este día':'Cande aún no lo marca';
   $('inicioTxt').textContent='Día 1 del plan: '+fechaTxt(inicio);
-  $('mtxt').textContent=MESES[mes]+' 2027';
-  $('mt').textContent=MESES[mes]+' 2027';
+  const CM=CAL[mes];
+  $('mtxt').textContent=MESES[CM.m]+' '+CM.y;
+  $('mt').textContent=MESES[CM.m]+' '+CM.y;
   const ml=$('mlist'); ml.innerHTML='';
-  MESES.forEach((nm,i)=>{
+  CAL.forEach((cc,i)=>{
     const b=document.createElement('button');
-    b.textContent=nm.slice(0,3);
+    b.textContent=MESES[cc.m].slice(0,3)+' '+String(cc.y).slice(2);
     if(i===mes)b.className='cur';
     b.onclick=()=>{mes=i;ml.classList.remove('open');render();};
     ml.appendChild(b);
   });
   const g=$('grid'); g.innerHTML='';
-  const lead=(new Date(2027,mes,1).getDay()+6)%7;
+  const lead=(new Date(CM.y,CM.m,1).getDay()+6)%7;
   for(let i=0;i<lead;i++){const e=document.createElement('div');e.className='day empty';g.appendChild(e);}
-  for(let dd=1;dd<=DIAS[mes];dd++){
-    const idx=OFF[mes]+dd-1;
+  for(let dd=1;dd<=CM.n;dd++){
+    const idx=CM.ini+dd-1;
     const kk=prog.kevin.includes(idx), cc=prog.cande.includes(idx);
     const b=document.createElement('button');
     b.className='day'+(kk&&cc?' kc':kk?' k':cc?' c':'')+(idx===sel?' sel':'')+(idx===hoyIdx?' today':'');
@@ -242,24 +244,14 @@ function cargarLocal(){
 async function guardar(){
   guardando++;
   setStatus('Guardando…');
+  try{localStorage.setItem('plan2027-kevin',JSON.stringify(prog.kevin));localStorage.setItem('plan2027-cande',JSON.stringify(prog.cande));localStorage.setItem('plan2027-inicio',String(inicio));}catch(e){}
+  if(!syncOK){setStatus('Guardado en este dispositivo');guardando--;return;}
   try{
-    localStorage.setItem('plan2027-kevin',JSON.stringify(prog.kevin));
-    localStorage.setItem('plan2027-cande',JSON.stringify(prog.cande));
-    localStorage.setItem('plan2027-inicio',String(inicio));
-  }catch(e){}
-  if(!syncOK){ setStatus('Guardado en este dispositivo'); guardando--; return; }
-  try{
-    const q=new URLSearchParams({
-      kevin:JSON.stringify(prog.kevin),
-      cande:JSON.stringify(prog.cande),
-      inicio:String(inicio)
-    });
-    new Image().src=SHEET_URL+'?'+q.toString();
+    const q=new URLSearchParams({kevin:JSON.stringify(prog.kevin),cande:JSON.stringify(prog.cande),inicio:String(inicio)});
+    await fetch(SHEET_URL+'?'+q.toString());
     setStatus('En línea ✓');
-  }catch(e){
-    setStatus('No se pudo sincronizar');
-  }
-  finally{ guardando--; }
+  }catch(e){setStatus('No se pudo sincronizar');}
+  finally{guardando--;}
 }
 
 async function leerNube(){
@@ -277,7 +269,7 @@ async function leerNube(){
 }
 
 async function fijarInicio(i){
-  inicio=i; sel=i; mes=fechaDe(i).m; render();
+  inicio=i; sel=i; mes=i<0?0:1+fechaDe(i).m; render();
   await guardar();
 }
 
@@ -293,8 +285,8 @@ function conectar(){
 
 $('bk-btn').onclick=()=>alternar('kevin',sel);
 $('bc-btn').onclick=()=>alternar('cande',sel);
-$('prev').onclick=()=>{mes=(mes+11)%12;render();};
-$('next').onclick=()=>{mes=(mes+1)%12;render();};
+$('prev').onclick=()=>{mes=(mes+12)%13;render();};
+$('next').onclick=()=>{mes=(mes+1)%13;render();};
 $('mpick').onclick=()=>{$('mlist').classList.toggle('open');};
 $('cfg').onclick=()=>{$('cfgp').style.display='flex';};
 $('cfgx').onclick=()=>{$('cfgp').style.display='none';};
@@ -302,8 +294,8 @@ $('hoyBtn').onclick=()=>fijarInicio(hoyIdx);
 $('iniBtn').onclick=()=>{
   const v=$('fechaIni').value; if(!v)return;
   const [y,mo,da]=v.split('-').map(Number);
-  if(y!==2027){setStatus('Elige una fecha de 2027');return;}
-  fijarInicio(OFF[mo-1]+da-1);
+  if(!(y===2026&&mo===12)&&y!==2027){setStatus('Elige diciembre 2026 o una fecha de 2027');return;}
+  fijarInicio(y===2026?da-32:OFF[mo-1]+da-1);
 };
 $('cfgp').onclick=e=>{if(e.target.id==='cfgp')$('cfgp').style.display='none';};
 $('exp').onclick=()=>{
